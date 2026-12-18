@@ -1,37 +1,134 @@
 <!DOCTYPE html>
-<html lang="ku-IQ">
+<html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>سەیرکردنی تەنکییەکان</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قومام — چاودێریی زیندووی تەنکییەکان</title>
   <style>
-    body { font-family: sans-serif; padding: 20px; background: #eef1f5; }
-    h1 { text-align: center; color: #333; }
-    #lastUpdate { text-align: center; color: #666; font-size: 0.9em; margin-bottom: 20px; }
-    .tank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; max-width: 800px; margin: 0 auto; }
-    .tank-card { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
-    .tank-name { font-weight: bold; color: #333; margin-bottom: 8px; }
-    .tank-level { font-size: 1.5em; font-weight: bold; color: #007bff; }
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --card: #182032;
+      --border: #28344d;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --info: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 18px 14px 40px;
+    }
+
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 { margin: 0; font-size: 1.25rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .kpi small { color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .kpi strong.info { color: var(--info); }
+    .kpi strong.accent { color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+
+    .top { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 700; }
+    .liters { color: var(--info); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tons { color: var(--accent); font-size: 0.95rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .bar {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--info), var(--accent));
+    }
   </style>
 </head>
 <body>
+  <div class="wrap">
+    <div class="header">
+      <h1>قومام — داشبۆردی زیندووی تەنکییەکان</h1>
+      <div class="meta" id="lastUpdate">چاوەڕێی پەیوەندی...</div>
+    </div>
 
-  <h1>سەیرکردنی تەنکییەکان (View)</h1>
-  <div id="lastUpdate">چاوەڕێی پەیوەندی...</div>
-  <div id="tankGrid" class="tank-grid"></div>
+    <div class="kpis">
+      <div class="kpi"><small>کۆی گشتی (لیتر)</small><strong class="info" id="sumL">0 L</strong></div>
+      <div class="kpi"><small>کۆی گشتی (تەن)</small><strong class="accent" id="sumT">0.00 T</strong></div>
+    </div>
+
+    <div id="tankGrid" class="grid"></div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
-      apiKey: "API_KEY_خۆت",
+      apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
       authDomain: "qumam-tanki.firebaseapp.com",
       databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "qumam-tanki"
+      projectId: "qumam-tanki",
+      storageBucket: "qumam-tanki.firebasestorage.app",
+      messagingSenderId: "442741768886",
+      appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
+      measurementId: "G-Q0WJX1ENNZ"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const CAPACITY_LITERS = 250000;
 
     onValue(ref(db, "tankiApp/tanks25"), (snap) => {
       const val = snap.val();
@@ -42,21 +139,36 @@
 
     function render(tanks, updatedAt) {
       const grid = document.getElementById("tankGrid");
-      const updateDiv = document.getElementById("lastUpdate");
+      const updateEl = document.getElementById("lastUpdate");
 
       if (updatedAt) {
-        const time = new Date(updatedAt).toLocaleTimeString();
-        updateDiv.innerHTML = `دواین نوێکردنەوە: <b>${time}</b>`;
+        updateEl.textContent = `دواین نوێکردنەوە: ${new Date(updatedAt).toLocaleTimeString()}`;
       }
 
-      grid.innerHTML = tanks.map(t => `
-        <div class="tank-card">
-          <div class="tank-name">${t.name}</div>
-          <div class="tank-level">${t.level}</div>
-        </div>
-      `).join('');
+      let sumL = 0;
+      let sumT = 0;
+
+      grid.innerHTML = tanks.map((t) => {
+        const liters = Number(t.level) || 0;
+        const density = Number(t.density) || 0.75;
+        const tons = (liters * density) / 1000;
+        const pct = Math.max(0, Math.min(100, (liters / CAPACITY_LITERS) * 100));
+        sumL += liters;
+        sumT += tons;
+
+        return `
+          <div class="card">
+            <div class="top"><span>${t.name}</span><span>${pct.toFixed(1)}%</span></div>
+            <div class="liters">${liters.toLocaleString()} L</div>
+            <div class="tons">${tons.toFixed(2)} T</div>
+            <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("sumL").textContent = `${sumL.toLocaleString()} L`;
+      document.getElementById("sumT").textContent = `${sumT.toFixed(2)} T`;
     }
   </script>
-
 </body>
 </html>

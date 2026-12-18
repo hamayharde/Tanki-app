@@ -241,41 +241,25 @@
 
   <div class="footer-bar">
     <button class="save-btn" type="button" id="saveAllBtn">پاشەکەوتکردن و ناردن</button>
-    <div id="saveStatus" class="status">چاوەڕێی داتا...</div>
+    <div id="saveStatus" class="status">ئامادەیە</div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
-      authDomain: "qumam-tanki.firebaseapp.com",
-      databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "qumam-tanki",
-      storageBucket: "qumam-tanki.firebasestorage.app",
-      messagingSenderId: "442741768886",
-      appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
-      measurementId: "G-Q0WJX1ENNZ"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const tanksRef = ref(db, "tankiApp/tanks25");
-
+  <script>
     const CAPACITY_LITERS = 250000;
     let query = "";
     let loadedFromCloud = false;
 
-    let tanks = Array.from({ length: 25 }, (_, i) => ({
-      id: i + 1,
-      name: `تەنکی ${i + 1}`,
-      level: 0,
-      density: 0.75
-    }));
+    function createDefaultTanks() {
+      return Array.from({ length: 25 }, (_, i) => ({
+        id: i + 1,
+        name: `تەنکی ${i + 1}`,
+        level: 0,
+        density: 0.75
+      }));
+    }
 
     function normalizeTanks(rawList) {
-      const arr = Array.isArray(rawList) ? rawList : Object.values(rawList || {});
+      const arr = Array.isArray(rawList) ? rawList.filter(Boolean) : Object.values(rawList || {});
       return Array.from({ length: 25 }, (_, i) => {
         const item = arr[i] || {};
         return {
@@ -286,6 +270,12 @@
         };
       });
     }
+
+    let tanks = createDefaultTanks();
+    try {
+      const backup = JSON.parse(localStorage.getItem("tanks_backup") || "null");
+      if (backup) tanks = normalizeTanks(backup);
+    } catch (_) {}
 
     function litersToTons(liters, density = 0.75) {
       return (Number(liters) || 0) * (Number(density) || 0.75) / 1000;
@@ -355,47 +345,83 @@
       render();
     });
 
-    document.getElementById("saveAllBtn").addEventListener("click", () => {
-      if (!loadedFromCloud) {
-        alert("هێشتا داتای کڵاود نەهاتووە؛ بۆ پاراستنی تەنکییەکان پاشەکەوت نەکرا.");
-        return;
-      }
-      const status = document.getElementById("saveStatus");
-      status.textContent = "دەنێردرێت...";
-      localStorage.setItem("tanks_backup", JSON.stringify(tanks));
-
-      set(tanksRef, {
-        updatedAt: new Date().toISOString(),
-        tanks
-      })
-        .then(() => { status.textContent = "نێردرا بۆ کڵاود ✓"; })
-        .catch((err) => {
-          console.error("Firebase write error:", err);
-          status.textContent = "هەڵە لە ناردندا";
-        });
-    });
-
     document.getElementById("searchInput").addEventListener("input", (e) => {
       query = e.target.value.trim().toLowerCase();
       render();
     });
 
+    render();
+
+    window.__setCloudTanks = function (rawTanks) {
+      tanks = normalizeTanks(rawTanks);
+      loadedFromCloud = true;
+      localStorage.setItem("tanks_backup", JSON.stringify(tanks));
+      document.getElementById("saveStatus").textContent = "هاوکات کرا لەگەڵ کڵاود";
+      render();
+    };
+
+    window.__getTanksForSave = function () {
+      return tanks;
+    };
+
+    window.__setSaveStatus = function (msg) {
+      document.getElementById("saveStatus").textContent = msg;
+    };
+
+    window.__isCloudLoaded = function () {
+      return loadedFromCloud;
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
+      authDomain: "qumam-tanki.firebaseapp.com",
+      databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "qumam-tanki",
+      storageBucket: "qumam-tanki.firebasestorage.app",
+      messagingSenderId: "442741768886",
+      appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
+      measurementId: "G-Q0WJX1ENNZ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const tanksRef = ref(db, "tankiApp/tanks25");
+
     onValue(tanksRef, (snap) => {
       const val = snap.val();
       if (val && val.tanks) {
-        tanks = normalizeTanks(val.tanks);
-        loadedFromCloud = true;
-        document.getElementById("saveStatus").textContent = "هاوکات کرا لەگەڵ کڵاود";
-        render();
+        window.__setCloudTanks(val.tanks);
       } else {
-        document.getElementById("saveStatus").textContent = "هیچ داتایەک لە کڵاود نەدۆزرایەوە";
+        window.__setSaveStatus("هیچ داتایەک لە کڵاود نەدۆزرایەوە");
       }
     }, (err) => {
       console.error("Firebase read error:", err);
-      document.getElementById("saveStatus").textContent = "هەڵە لە خوێندنەوەی کڵاود";
+      window.__setSaveStatus("هەڵە لە خوێندنەوەی کڵاود");
     });
 
-    render();
+    document.getElementById("saveAllBtn").addEventListener("click", () => {
+      if (!window.__isCloudLoaded()) {
+        alert("هێشتا داتای کڵاود نەهاتووە؛ بۆ پاراستنی تەنکییەکان پاشەکەوت نەکرا.");
+        return;
+      }
+      const data = window.__getTanksForSave();
+      localStorage.setItem("tanks_backup", JSON.stringify(data));
+      window.__setSaveStatus("دەنێردرێت...");
+      set(tanksRef, {
+        updatedAt: new Date().toISOString(),
+        tanks: data
+      })
+        .then(() => window.__setSaveStatus("نێردرا بۆ کڵاود ✓"))
+        .catch((err) => {
+          console.error("Firebase write error:", err);
+          window.__setSaveStatus("هەڵە لە ناردندا");
+        });
+    });
   </script>
 </body>
 </html>

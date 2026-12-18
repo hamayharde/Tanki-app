@@ -1,1 +1,136 @@
 
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ڕاپۆرتی ٢٥ تەنکی (تەنها سەیرکردن)</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    .badge { display: inline-block; background: #1e3a5f; color: #7dd3fc; padding: 3px 9px; border-radius: 999px; font-size: 12px; margin-bottom: 12px; }
+    .summary { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .box .k { color: var(--muted); font-size: 12px; }
+    .box .v { font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--accent); direction: ltr; text-align: left; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    input, button { border-radius: 10px; border: 1px solid var(--border); background: #162033; color: var(--text); padding: 9px 12px; font-size: 14px; }
+    button { background: #0284c7; border-color: #0284c7; font-weight: 600; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .tank { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+    .prod { color: var(--accent); font-size: 13px; }
+    .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; color: var(--muted); direction: ltr; text-align: left; }
+    .nums div { background: #162033; padding: 7px; border-radius: 8px; border: 1px solid var(--border); }
+    .nums strong { display: block; color: var(--text); font-size: 13px; margin-top: 2px; }
+    .bar-wrap { height: 9px; background: #0b1220; border-radius: 999px; overflow: hidden; margin: 9px 0 6px; border: 1px solid var(--border); }
+    .bar { height: 100%; background: var(--ok); }
+    .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>کۆگای ٢٥ تەنکی</h1>
+    <div class="badge">دۆخی سەیرکردن (Read-Only)</div>
+
+    <div class="summary">
+      <div class="box"><div class="k">کۆی گشتی تەن</div><div class="v" id="sumTons">0.000</div></div>
+      <div class="box"><div class="k">کۆی گشتی لیتر</div><div class="v" id="sumLiters">0</div></div>
+      <div class="box"><div class="k">تێکڕای دێنستی</div><div class="v" id="avgDensity">0.0000</div></div>
+      <div class="box"><div class="k">تەنکی چالاک</div><div class="v" id="activeTanks">0 / 25</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input id="q" type="text" placeholder="گەڕان بە ناوی تەنکی یان مادە..." style="flex:1;min-width:200px;" />
+      <button type="button" onclick="downloadReport()">داگرتنی ڕاپۆرت (JSON)</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const TANKS = [
+      {"id":1,"name":"تەنکی 1","product":"Ethanol","capacityLiters":100000,"liters":38000,"tons":29.45,"density":0.775,"lastEdited":"liters"},
+      {"id":2,"name":"تەنکی 2","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":3,"name":"تەنکی 3","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":4,"name":"تەنکی 4","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":5,"name":"تەنکی 5","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":6,"name":"تەنکی 6","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":7,"name":"تەنکی 7","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":8,"name":"تەنکی 8","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":9,"name":"تەنکی 9","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":10,"name":"تەنکی 10","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":11,"name":"تەنکی 11","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":12,"name":"تەنکی 12","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":13,"name":"تەنکی 13","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":14,"name":"تەنکی 14","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":15,"name":"تەنکی 15","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":16,"name":"تەنکی 16","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":17,"name":"تەنکی 17","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":18,"name":"تەنکی 18","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":19,"name":"تەنکی 19","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":20,"name":"تەنکی 20","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":21,"name":"تەنکی 21","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":22,"name":"تەنکی 22","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":23,"name":"تەنکی 23","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":24,"name":"تەنکی 24","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"},
+      {"id":25,"name":"تەنکی 25","product":"نەفتا","capacityLiters":250000,"liters":0,"tons":0,"density":0.75,"lastEdited":"tons"}
+    ];
+
+    function render(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      let sumTons = 0, sumLiters = 0, weightedDensity = 0, active = 0;
+      for (const t of TANKS) {
+        sumTons += t.tons;
+        sumLiters += t.liters;
+        weightedDensity += t.liters * t.density;
+        if (t.liters > 0 || t.tons > 0) active++;
+
+        if (q && !`${t.name} ${t.product}`.toLowerCase().includes(q)) continue;
+        const pct = t.capacityLiters > 0 ? Math.min(100, (t.liters / t.capacityLiters) * 100) : 0;
+
+        const el = document.createElement('div');
+        el.className = 'tank';
+        el.innerHTML = `
+          <div class="head"><span>${t.name}</span><span class="prod">${t.product}</span></div>
+          <div class="nums">
+            <div>تەن<strong>${t.tons.toFixed(3)}</strong></div>
+            <div>لیتر<strong>${Math.round(t.liters).toLocaleString('en-US')}</strong></div>
+            <div>دێنستی<strong>${t.density.toFixed(4)}</strong></div>
+          </div>
+          <div class="bar-wrap"><div class="bar" style="width:${pct.toFixed(1)}%"></div></div>
+          <div class="meta"><span>پڕی: ${pct.toFixed(1)}%</span><span>توانا: ${t.capacityLiters.toLocaleString('en-US')} L</span></div>
+        `;
+        grid.appendChild(el);
+      }
+
+      document.getElementById('sumTons').textContent = sumTons.toFixed(3);
+      document.getElementById('sumLiters').textContent = Math.round(sumLiters).toLocaleString('en-US');
+      document.getElementById('avgDensity').textContent = sumLiters > 0 ? (weightedDensity / sumLiters).toFixed(4) : '0.0000';
+      document.getElementById('activeTanks').textContent = `${active} / 25`;
+    }
+
+    function downloadReport() {
+      const blob = new Blob([JSON.stringify(TANKS, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tanki-report-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('q').addEventListener('input', (e) => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>

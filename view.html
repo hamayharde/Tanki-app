@@ -37,16 +37,26 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 14px;
     }
 
-    .header h1 { margin: 0; font-size: 1.25rem; }
-    .meta { color: var(--muted); font-size: 0.9rem; }
+    .title-group h1 { margin: 0; font-size: 1.25rem; }
+    .title-group p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -58,14 +68,46 @@
       padding: 12px 14px;
     }
 
-    .kpi small { color: var(--muted); display: block; }
-    .kpi strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-    .kpi strong.info { color: var(--info); }
-    .kpi strong.accent { color: var(--accent); }
+    .kpi .label { color: var(--muted); font-size: 0.8rem; }
+    .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .val.accent { color: var(--accent); }
+    .kpi .val.info { color: var(--info); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 220px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      outline: none;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn:hover { border-color: var(--accent); }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 12px;
     }
 
@@ -74,18 +116,49 @@
       border: 1px solid var(--border);
       border-radius: 15px;
       padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .top { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 700; }
-    .liters { color: var(--info); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .tons { color: var(--accent); font-size: 0.95rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tank-name { font-weight: 800; font-size: 1rem; }
+    .fuel-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--info);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric small { display: block; color: var(--muted); font-size: 0.74rem; }
+    .metric strong { font-size: 0.98rem; }
 
     .bar {
       height: 8px;
       background: var(--bg);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 10px;
       border: 1px solid var(--border);
     }
 
@@ -94,81 +167,83 @@
       height: 100%;
       background: linear-gradient(90deg, var(--info), var(--accent));
     }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
-      <h1>قومام — داشبۆردی زیندووی تەنکییەکان</h1>
-      <div class="meta" id="lastUpdate">چاوەڕێی پەیوەندی...</div>
+      <div class="title-group">
+        <h1>قومام — چاودێریی زیندووی تەنکییەکان</h1>
+        <p id="updatedAt">چاوەڕوانی هاوکاتکردن لەگەڵ Firebase...</p>
+      </div>
+      <div id="syncBadge" class="pill">Live View</div>
     </div>
 
     <div class="kpis">
-      <div class="kpi"><small>کۆی گشتی (لیتر)</small><strong class="info" id="sumL">0 L</strong></div>
-      <div class="kpi"><small>کۆی گشتی (تەن)</small><strong class="accent" id="sumT">0.00 T</strong></div>
+      <div class="kpi">
+        <div class="label">کۆی گشتی (لیتر)</div>
+        <div class="val info" id="totalLiters">0 L</div>
+      </div>
+      <div class="kpi">
+        <div class="label">کۆی گشتی (تەن)</div>
+        <div class="val accent" id="totalTons">0.000 T</div>
+      </div>
+      <div class="kpi">
+        <div class="label">تێکڕای پڕبوون</div>
+        <div class="val" id="avgFill">0%</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search" type="search" placeholder="گەڕان بە ناو، جۆری بەنزین یان ژمارەی تەنک...">
+      <a class="btn" href="./index.html?v=13">دەستکاری (index.html)</a>
     </div>
 
     <div id="tankGrid" class="grid"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
-      authDomain: "qumam-tanki.firebaseapp.com",
-      databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "qumam-tanki",
-      storageBucket: "qumam-tanki.firebasestorage.app",
-      messagingSenderId: "442741768886",
-      appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
-      measurementId: "G-Q0WJX1ENNZ"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+  <script>
     const CAPACITY_LITERS = 250000;
+    let query = "";
+    let tanks = [];
 
-    onValue(ref(db, "tankiApp/tanks25"), (snap) => {
-      const val = snap.val();
-      if (val && Array.isArray(val.tanks)) {
-        render(val.tanks, val.updatedAt);
-      }
-    });
+    function normalizeTanks(rawList) {
+      const arr = Array.isArray(rawList) ? rawList.filter(Boolean) : Object.values(rawList || {});
+      return Array.from({ length: 25 }, (_, i) => {
+        const item = arr[i] || {};
+        return {
+          id: Number(item.id) || i + 1,
+          name: item.name || `تەنکی ${i + 1}`, fuelType: typeof item.fuelType === "string" ? item.fuelType : (item.type \vert{}\vert{} ""), level: Number(item.level) \vert{}\vert{} 0, density: Number(item.density) \vert{}\vert{} 0.75 }; }); }  function litersToTons(liters, density = 0.75) { return (Number(liters) \vert{}\vert{} 0) * (Number(density) \vert{}\vert{} 0.75) / 1000; }  function render() { const totalL = tanks.reduce((s, t) => s + (Number(t.level) \vert{}\vert{} 0), 0); const totalT = tanks.reduce((s, t) => s + litersToTons(t.level, t.density), 0); const maxTotal = tanks.length * CAPACITY_LITERS; const pctAll = maxTotal ? (totalL / maxTotal) * 100 : 0;  document.getElementById("totalLiters").textContent = `${Math.round(totalL).toLocaleString()} L`;
+      document.getElementById("totalTons").textContent = `${totalT.toFixed(3)} T`; document.getElementById("avgFill").textContent = `${pctAll.toFixed(1)}%`;
 
-    function render(tanks, updatedAt) {
-      const grid = document.getElementById("tankGrid");
-      const updateEl = document.getElementById("lastUpdate");
+      const list = tanks.filter((t) =>
+        String(t.name).toLowerCase().includes(query) ||
+        String(t.fuelType || "").toLowerCase().includes(query) ||
+        String(t.id).includes(query)
+      );
 
-      if (updatedAt) {
-        updateEl.textContent = `دواین نوێکردنەوە: ${new Date(updatedAt).toLocaleTimeString()}`;
-      }
-
-      let sumL = 0;
-      let sumT = 0;
-
-      grid.innerHTML = tanks.map((t) => {
-        const liters = Number(t.level) || 0;
-        const density = Number(t.density) || 0.75;
-        const tons = (liters * density) / 1000;
-        const pct = Math.max(0, Math.min(100, (liters / CAPACITY_LITERS) * 100));
-        sumL += liters;
-        sumT += tons;
-
+      document.getElementById("tankGrid").innerHTML = list.map((t) => {
+        const tons = litersToTons(t.level, t.density);
+        const pct = Math.max(0, Math.min(100, (t.level / CAPACITY_LITERS) * 100));
         return `
           <div class="card">
-            <div class="top"><span>${t.name}</span><span>${pct.toFixed(1)}%</span></div>
-            <div class="liters">${liters.toLocaleString()} L</div>
-            <div class="tons">${tons.toFixed(2)} T</div>
-            <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("sumL").textContent = `${sumL.toLocaleString()} L`;
-      document.getElementById("sumT").textContent = `${sumT.toFixed(2)} T`;
-    }
-  </script>
-</body>
-</html>
+            <div class="card-top">
+              <div>
+                <div class="tank-name">${t.name}</div>
+                <span class="fuel-badge">${t.fuelType ? t.fuelType : "جۆر دیاری نەکراوە"}</span>
+              </div>
+              <span class="pill">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="metrics">
+              <div class="metric"><small>بڕ (لیتر)</small><strong>${Math.round(t.level).toLocaleString()} L</strong></div>
+              <div class="metric"><small>کێش (تەن)</small><strong>${tons.toFixed(3)} T</strong></div>
+            </div>
+            <div class="bar"><i style="width:${pct.toFixed

@@ -129,6 +129,12 @@
     }
 
     .tank-name { font-weight: 800; font-size: 1rem; }
+    .tank-fuel-tag {
+      color: var(--info);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-right: 6px;
+    }
 
     .metrics {
       display: grid;
@@ -156,6 +162,18 @@
       display: block;
       height: 100%;
       background: linear-gradient(90deg, var(--info), var(--accent));
+    }
+
+    .fuel-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .fuel-row label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding-right: 2px;
     }
 
     .inputs {
@@ -222,7 +240,7 @@
     <div class="header">
       <div class="title-group">
         <h1>قومام — بەڕێوەبردنی تەنکییەکان</h1>
-        <p>٢٥ تەنکی • نووسین بە لیتر یان تەن لەگەڵ چڕی (Density)</p>
+        <p>٢٥ تەنکی • جۆری سووتەمەنی، چڕی، لیتر و تەن بە هاوکاتکردنی زیندوو</p>
       </div>
       <div id="syncBadge" class="pill">Firebase Live</div>
     </div>
@@ -243,7 +261,7 @@
     </div>
 
     <div class="toolbar">
-      <input id="searchInput" class="search" type="search" placeholder="گەڕان بە ناو یان ژمارەی تەنک...">
+      <input id="searchInput" class="search" type="search" placeholder="گەڕان بە ناو، جۆری بەنزین یان ژمارەی تەنک...">
       <label class="status">چڕی گشتی:</label>
       <input id="globalDensity" class="density" type="number" step="0.001" min="0.1" max="2" value="0.75">
       <button class="btn" type="button" id="applyDensityBtn">جێبەجێکردن بۆ هەمووان</button>
@@ -251,6 +269,17 @@
 
     <div id="tankGrid" class="grid"></div>
   </div>
+
+  <datalist id="fuelPresets">
+    <option value="بەنزین نۆرماڵ">
+    <option value="بەنزین موحەسەن">
+    <option value="بەنزین سۆپەر">
+    <option value="نەفتای سووک">
+    <option value="نەفتای قورس">
+    <option value="MTBE">
+    <option value="مێتانۆڵ">
+    <option value="تۆلوین">
+  </datalist>
 
   <div class="footer-bar">
     <button class="save-btn" type="button" id="saveAllBtn">پاشەکەوتکردن و ناردن</button>
@@ -266,6 +295,7 @@
       return Array.from({ length: 25 }, (_, i) => ({
         id: i + 1,
         name: `تەنکی ${i + 1}`,
+        fuelType: "",
         level: 0,
         density: 0.75
       }));
@@ -278,6 +308,7 @@
         return {
           id: Number(item.id) || i + 1,
           name: item.name || `تەنکی ${i + 1}`,
+          fuelType: typeof item.fuelType === "string" ? item.fuelType : (item.type || ""),
           level: Number(item.level) || 0,
           density: Number(item.density) || 0.75
         };
@@ -313,16 +344,22 @@
     function render() {
       const grid = document.getElementById("tankGrid");
       const list = tanks.filter((t) =>
-        String(t.name).toLowerCase().includes(query) || String(t.id).includes(query)
+        String(t.name).toLowerCase().includes(query) ||
+        String(t.fuelType || "").toLowerCase().includes(query) ||
+        String(t.id).includes(query)
       );
 
       grid.innerHTML = list.map((t) => {
         const tons = litersToTons(t.level, t.density);
         const pct = Math.max(0, Math.min(100, (t.level / CAPACITY_LITERS) * 100));
+        const safeFuel = String(t.fuelType || "").replace(/"/g, "&quot;");
         return `
           <div class="card">
             <div class="card-top">
-              <span class="tank-name">${t.name}</span>
+              <div>
+                <span class="tank-name">${t.name}</span>
+                ${t.fuelType ? `<span class="tank-fuel-tag">• ${t.fuelType}</span>` : ""}
+              </div>
               <span class="pill">${pct.toFixed(1)}%</span>
             </div>
             <div class="metrics">
@@ -330,6 +367,10 @@
               <div class="metric"><small>کێش (تەن)</small><strong>${tons.toFixed(3)} T</strong></div>
             </div>
             <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+            <div class="fuel-row">
+              <label>جۆری بەنزین / سووتەمەنی</label>
+              <input type="text" list="fuelPresets" value="${safeFuel}" data-id="${t.id}" data-field="fuelType" placeholder="نموونە: بەنزین نۆرماڵ، موحەسەن، سۆپەر...">
+            </div>
             <div class="inputs">
               <div class="input-box">
                 <label>چڕی</label>
@@ -359,7 +400,12 @@
       const tank = tanks.find((x) => x.id === id);
       if (!tank) return;
 
-      if (field === "level") {
+      if (field === "fuelType") {
+        tank.fuelType = input.value.trim();
+        localStorage.setItem("tanks_backup", JSON.stringify(tanks));
+        render();
+        return;
+      } else if (field === "level") {
         tank.level = Math.max(0, parseFloat(input.value) || 0);
       } else if (field === "tons") {
         const tonsVal = Math.max(0, parseFloat(input.value) || 0);
@@ -406,53 +452,4 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
-      authDomain: "qumam-tanki.firebaseapp.com",
-      databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "qumam-tanki",
-      storageBucket: "qumam-tanki.firebasestorage.app",
-      messagingSenderId: "442741768886",
-      appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
-      measurementId: "G-Q0WJX1ENNZ"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const tanksRef = ref(db, "tankiApp/tanks25");
-
-    onValue(tanksRef, (snap) => {
-      const val = snap.val();
-      if (val && val.tanks) {
-        window.__setCloudTanks(val.tanks);
-      } else {
-        window.__setSaveStatus("هیچ داتایەک لە کڵاود نەدۆزرایەوە");
-      }
-    }, (err) => {
-      console.error("Firebase read error:", err);
-      window.__setSaveStatus("هەڵە لە خوێندنەوەی کڵاود");
-    });
-
-    document.getElementById("saveAllBtn").addEventListener("click", () => {
-      if (!window.__isCloudLoaded()) {
-        alert("هێشتا داتای کڵاود نەهاتووە؛ بۆ پاراستنی تەنکییەکان پاشەکەوت نەکرا.");
-        return;
-      }
-      const data = window.__getTanksForSave();
-      localStorage.setItem("tanks_backup", JSON.stringify(data));
-      window.__setSaveStatus("دەنێردرێت...");
-      set(tanksRef, {
-        updatedAt: new Date().toISOString(),
-        tanks: data
-      })
-        .then(() => window.__setSaveStatus("نێردرا بۆ کڵاود ✓"))
-        .catch((err) => {
-          console.error("Firebase write error:", err);
-          window.__setSaveStatus("هەڵە لە ناردندا");
-        });
-    });
-  </script>
-</body>
-</html>
+    import { getDatabase, ref, set, onValue } from "

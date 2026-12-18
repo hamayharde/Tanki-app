@@ -204,7 +204,7 @@
 
     <div class="toolbar">
       <input id="searchInput" class="search" type="search" placeholder="گەڕان بە ناو، جۆری بەنزین یان ژمارەی تەنک...">
-      <a class="btn" href="./index.html?v=13">دەستکاری (index.html)</a>
+      <a class="btn" href="./index.html?v=14">دەستکاری (index.html)</a>
     </div>
 
     <div id="tankGrid" class="grid"></div>
@@ -213,7 +213,13 @@
   <script>
     const CAPACITY_LITERS = 250000;
     let query = "";
-    let tanks = [];
+    let tanks = Array.from({ length: 25 }, (_, i) => ({
+      id: i + 1,
+      name: `تەنکی ${i + 1}`,
+      fuelType: "",
+      level: 0,
+      density: 0.75
+    }));
 
     function normalizeTanks(rawList) {
       const arr = Array.isArray(rawList) ? rawList.filter(Boolean) : Object.values(rawList || {});
@@ -221,8 +227,27 @@
         const item = arr[i] || {};
         return {
           id: Number(item.id) || i + 1,
-          name: item.name || `تەنکی ${i + 1}`, fuelType: typeof item.fuelType === "string" ? item.fuelType : (item.type \vert{}\vert{} ""), level: Number(item.level) \vert{}\vert{} 0, density: Number(item.density) \vert{}\vert{} 0.75 }; }); }  function litersToTons(liters, density = 0.75) { return (Number(liters) \vert{}\vert{} 0) * (Number(density) \vert{}\vert{} 0.75) / 1000; }  function render() { const totalL = tanks.reduce((s, t) => s + (Number(t.level) \vert{}\vert{} 0), 0); const totalT = tanks.reduce((s, t) => s + litersToTons(t.level, t.density), 0); const maxTotal = tanks.length * CAPACITY_LITERS; const pctAll = maxTotal ? (totalL / maxTotal) * 100 : 0;  document.getElementById("totalLiters").textContent = `${Math.round(totalL).toLocaleString()} L`;
-      document.getElementById("totalTons").textContent = `${totalT.toFixed(3)} T`; document.getElementById("avgFill").textContent = `${pctAll.toFixed(1)}%`;
+          name: item.name || `تەنکی ${i + 1}`,
+          fuelType: typeof item.fuelType === "string" ? item.fuelType : (item.type || ""),
+          level: Number(item.level) || 0,
+          density: Number(item.density) || 0.75
+        };
+      });
+    }
+
+    function litersToTons(liters, density = 0.75) {
+      return (Number(liters) || 0) * (Number(density) || 0.75) / 1000;
+    }
+
+    function render() {
+      const totalL = tanks.reduce((s, t) => s + (Number(t.level) || 0), 0);
+      const totalT = tanks.reduce((s, t) => s + litersToTons(t.level, t.density), 0);
+      const maxTotal = tanks.length * CAPACITY_LITERS;
+      const pctAll = maxTotal ? (totalL / maxTotal) * 100 : 0;
+
+      document.getElementById("totalLiters").textContent = `${Math.round(totalL).toLocaleString()} L`;
+      document.getElementById("totalTons").textContent = `${totalT.toFixed(3)} T`;
+      document.getElementById("avgFill").textContent = `${pctAll.toFixed(1)}%`;
 
       const list = tanks.filter((t) =>
         String(t.name).toLowerCase().includes(query) ||
@@ -246,4 +271,81 @@
               <div class="metric"><small>بڕ (لیتر)</small><strong>${Math.round(t.level).toLocaleString()} L</strong></div>
               <div class="metric"><small>کێش (تەن)</small><strong>${tons.toFixed(3)} T</strong></div>
             </div>
-            <div class="bar"><i style="width:${pct.toFixed
+            <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+            <div class="meta">
+              <span>چڕی: ${t.density}</span>
+              <span>توانا: 250,000 L</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      query = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    try {
+      const cached = JSON.parse(localStorage.getItem("tanks_backup") || "null");
+      if (cached) {
+        tanks = normalizeTanks(cached);
+        document.getElementById("updatedAt").textContent = "پیشاندانی باکەپی ناوخۆیی؛ چاوەڕوانی Firebase...";
+      }
+    } catch (_) {}
+
+    render();
+
+    window.__setCloudView = function (val) {
+      const list = val && val.tanks ? val.tanks : val;
+      tanks = normalizeTanks(list);
+      localStorage.setItem("tanks_backup", JSON.stringify(tanks));
+      if (val && val.updatedAt) {
+        const d = new Date(val.updatedAt);
+        document.getElementById("updatedAt").textContent = `دوایین نوێکردنەوە: ${d.toLocaleString()}`;
+      } else {
+        document.getElementById("updatedAt").textContent = "هاوکات کرا لەگەڵ Firebase";
+      }
+      render();
+    };
+
+    window.__setViewError = function (msg) {
+      document.getElementById("syncBadge").textContent = "هەڵە";
+      document.getElementById("updatedAt").textContent = msg;
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
+      authDomain: "qumam-tanki.firebaseapp.com",
+      databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "qumam-tanki",
+      storageBucket: "qumam-tanki.firebasestorage.app",
+      messagingSenderId: "442741768886",
+      appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
+      measurementId: "G-Q0WJX1ENNZ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const tanksRef = ref(db, "tankiApp/tanks25");
+
+    onValue(tanksRef, (snap) => {
+      const val = snap.val();
+      if (val) {
+        window.__setCloudView(val);
+        document.getElementById("syncBadge").textContent = "Live ✓";
+      } else {
+        window.__setViewError("هیچ داتایەک لە tankiApp/tanks25 نەدۆزرایەوە");
+      }
+    }, (err) => {
+      console.error(err);
+      window.__setViewError(`هەڵەی Firebase: ${err.code || err.message || "پەیوەندی نەبوو"}`);
+    });
+  </script>
+</body>
+</html>

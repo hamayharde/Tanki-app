@@ -107,7 +107,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 12px;
     }
 
@@ -160,7 +160,7 @@
 
     .inputs {
       display: grid;
-      grid-template-columns: 76px 1fr 1fr;
+      grid-template-columns: 78px 1fr 1fr;
       gap: 6px;
     }
 
@@ -171,7 +171,7 @@
     }
 
     .input-box label {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
       padding-right: 2px;
     }
@@ -234,7 +234,7 @@
       </div>
       <div class="kpi">
         <div class="label">کۆی گشتی (تەن)</div>
-        <div class="val accent" id="totalTons">0.00 T</div>
+        <div class="val accent" id="totalTons">0.000 T</div>
       </div>
       <div class="kpi">
         <div class="label">تێکڕای پڕبوون</div>
@@ -245,7 +245,7 @@
     <div class="toolbar">
       <input id="searchInput" class="search" type="search" placeholder="گەڕان بە ناو یان ژمارەی تەنک...">
       <label class="status">چڕی گشتی:</label>
-      <input id="globalDensity" class="density" type="number" step="0.01" min="0.1" max="2" value="0.75">
+      <input id="globalDensity" class="density" type="number" step="0.001" min="0.1" max="2" value="0.75">
       <button class="btn" type="button" id="applyDensityBtn">جێبەجێکردن بۆ هەمووان</button>
     </div>
 
@@ -306,7 +306,7 @@
       const pct = maxTotal ? (totalL / maxTotal) * 100 : 0;
 
       document.getElementById("totalLiters").textContent = `${Math.round(totalL).toLocaleString()} L`;
-      document.getElementById("totalTons").textContent = `${totalT.toFixed(2)} T`;
+      document.getElementById("totalTons").textContent = `${totalT.toFixed(3)} T`;
       document.getElementById("avgFill").textContent = `${pct.toFixed(1)}%`;
     }
 
@@ -327,21 +327,21 @@
             </div>
             <div class="metrics">
               <div class="metric"><small>بڕ (لیتر)</small><strong>${Math.round(t.level).toLocaleString()} L</strong></div>
-              <div class="metric"><small>کێش (تەن)</small><strong>${tons.toFixed(2)} T</strong></div>
+              <div class="metric"><small>کێش (تەن)</small><strong>${tons.toFixed(3)} T</strong></div>
             </div>
             <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
             <div class="inputs">
               <div class="input-box">
                 <label>چڕی</label>
-                <input type="number" min="0.1" max="2" step="0.01" value="${t.density}" data-id="${t.id}" data-field="density" title="چڕی">
+                <input type="number" min="0.1" max="2" step="0.001" value="${t.density}" data-id="${t.id}" data-field="density" title="چڕی">
               </div>
               <div class="input-box">
                 <label>لیتر</label>
-                <input type="number" min="0" step="100" value="${Math.round(t.level)}" data-id="${t.id}" data-field="level" placeholder="لیتر">
+                <input type="number" min="0" step="1" value="${Math.round(t.level)}" data-id="${t.id}" data-field="level" placeholder="لیتر">
               </div>
               <div class="input-box">
                 <label>تەن</label>
-                <input type="number" min="0" step="0.01" value="${tons.toFixed(2)}" data-id="${t.id}" data-field="tons" placeholder="تەن">
+                <input type="number" min="0" step="0.001" value="${tons.toFixed(3)}" data-id="${t.id}" data-field="tons" placeholder="تەن">
               </div>
             </div>
           </div>
@@ -363,7 +363,7 @@
         tank.level = Math.max(0, parseFloat(input.value) || 0);
       } else if (field === "tons") {
         const tonsVal = Math.max(0, parseFloat(input.value) || 0);
-        tank.level = tonsToLiters(tonsVal, tank.density);
+        tank.level = Math.round(tonsToLiters(tonsVal, tank.density));
       } else if (field === "density") {
         tank.density = Math.max(0.1, parseFloat(input.value) || 0.75);
       }

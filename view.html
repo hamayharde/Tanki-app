@@ -3,222 +3,131 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>قومام — چاودێریی زیندووی تەنکییەکان</title>
+  <title>قومام — چاودێری و دەستکاریی تەنکییەکان</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --card: #182032;
-      --border: #28344d;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --info: #38bdf8;
+      --bg: #0b0f17; --panel: #121826; --card: #182032; --border: #28344d;
+      --text: #eef2ff; --muted: #94a3b8; --accent: #f59e0b; --info: #38bdf8;
     }
-
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: radial-gradient(circle at top, #172033 0%, var(--bg) 55%);
-      color: var(--text);
-      padding: 18px 14px 40px;
+      color: var(--text); padding: 18px 14px 96px;
     }
-
     .wrap { max-width: 1240px; margin: 0 auto; }
-
     .header {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 14px;
     }
-
     .title-group h1 { margin: 0; font-size: 1.25rem; }
     .title-group p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
-
     .pill {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35); font-variant-numeric: tabular-nums;
     }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
     .kpi .label { color: var(--muted); font-size: 0.8rem; }
     .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .kpi .val.accent { color: var(--accent); }
     .kpi .val.info { color: var(--info); }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
     .search {
-      flex: 1;
-      min-width: 220px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 12px;
-      outline: none;
+      flex: 1; min-width: 220px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 9px 12px; outline: none;
     }
-
     .btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer;
     }
-
-    .btn:hover { border-color: var(--accent); }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 12px;
-    }
-
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .tank-name { font-weight: 800; font-size: 1rem; }
     .fuel-badge {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.8rem;
-      color: var(--info);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 2px 8px;
-      border-radius: 999px;
+      display: inline-block; margin-top: 4px; font-size: 0.8rem; color: var(--info);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px; border-radius: 999px;
     }
-
     .metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 10px;
-      font-variant-numeric: tabular-nums;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; font-variant-numeric: tabular-nums;
     }
-
     .metric small { display: block; color: var(--muted); font-size: 0.74rem; }
     .metric strong { font-size: 0.98rem; }
-
-    .bar {
-      height: 8px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+    .bar { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--info), var(--accent)); }
+    .edit-grid { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 6px; }
+    .edit-grid .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 8px; outline: none; font-variant-numeric: tabular-nums;
     }
-
-    .bar > i {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, var(--info), var(--accent));
+    .footer-bar {
+      position: fixed; inset: auto 0 0 0; background: rgba(11, 15, 23, 0.94); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: center;
+      align-items: center; gap: 12px; z-index: 30;
     }
-
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-variant-numeric: tabular-nums;
+    .save-btn {
+      background: var(--accent); color: #0b0f17; border: none; border-radius: 12px;
+      padding: 11px 24px; font-weight: 800; font-size: 1rem; cursor: pointer;
     }
+    .status { color: var(--muted); font-size: 0.88rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
       <div class="title-group">
-        <h1>قومام — چاودێریی زیندووی تەنکییەکان</h1>
+        <h1>قومام — چاودێری و دەستکاریی تەنکییەکان</h1>
         <p id="updatedAt">چاوەڕوانی هاوکاتکردن لەگەڵ Firebase...</p>
       </div>
-      <div id="syncBadge" class="pill">Live View</div>
+      <div id="syncBadge" class="pill">Live Edit</div>
     </div>
 
     <div class="kpis">
-      <div class="kpi">
-        <div class="label">کۆی گشتی (لیتر)</div>
-        <div class="val info" id="totalLiters">0 L</div>
-      </div>
-      <div class="kpi">
-        <div class="label">کۆی گشتی (تەن)</div>
-        <div class="val accent" id="totalTons">0.000 T</div>
-      </div>
-      <div class="kpi">
-        <div class="label">تێکڕای پڕبوون</div>
-        <div class="val" id="avgFill">0%</div>
-      </div>
+      <div class="kpi"><div class="label">کۆی گشتی (لیتر)</div><div class="val info" id="totalLiters">0 L</div></div>
+      <div class="kpi"><div class="label">کۆی گشتی (تەن)</div><div class="val accent" id="totalTons">0.000 T</div></div>
+      <div class="kpi"><div class="label">تێکڕای پڕبوون</div><div class="val" id="avgFill">0%</div></div>
     </div>
 
     <div class="toolbar">
       <input id="searchInput" class="search" type="search" placeholder="گەڕان بە ناو، جۆری بەنزین یان ژمارەی تەنک...">
-      <a class="btn" href="./index.html?v=14">دەستکاری (index.html)</a>
+      <a class="btn" href="./index.html?v=15">دەستکاری (index.html)</a>
     </div>
 
     <div id="tankGrid" class="grid"></div>
   </div>
 
+  <datalist id="fuelPresets">
+    <option value="بەنزین نۆرماڵ">
+    <option value="بەنزین موحەسەن">
+    <option value="بەنزین سۆپەر">
+    <option value="نەفتای سووک">
+    <option value="نەفتای قورس">
+    <option value="MTBE">
+    <option value="مێتانۆڵ">
+    <option value="تۆلوین">
+  </datalist>
+
+  <div class="footer-bar">
+    <button class="save-btn" type="button" id="saveViewBtn">پاشەکەوتکردن لە چاودێری</button>
+    <div id="viewStatus" class="status">ئامادەیە</div>
+  </div>
+
   <script>
     const CAPACITY_LITERS = 250000;
     let query = "";
+    let isDirty = false;
     let tanks = Array.from({ length: 25 }, (_, i) => ({
-      id: i + 1,
-      name: `تەنکی ${i + 1}`,
-      fuelType: "",
-      level: 0,
-      density: 0.75
+      id: i + 1, name: `تەنکی ${i + 1}`, fuelType: "", level: 0, density: 0.75
     }));
 
     function normalizeTanks(rawList) {
@@ -235,16 +144,13 @@
       });
     }
 
-    function litersToTons(liters, density = 0.75) {
-      return (Number(liters) || 0) * (Number(density) || 0.75) / 1000;
-    }
+    const litersToTons = (l, d = 0.75) => (Number(l) || 0) * (Number(d) || 0.75) / 1000;
+    const tonsToLiters = (t, d = 0.75) => (Number(t) || 0) * 1000 / (Number(d) || 0.75);
 
     function render() {
       const totalL = tanks.reduce((s, t) => s + (Number(t.level) || 0), 0);
       const totalT = tanks.reduce((s, t) => s + litersToTons(t.level, t.density), 0);
-      const maxTotal = tanks.length * CAPACITY_LITERS;
-      const pctAll = maxTotal ? (totalL / maxTotal) * 100 : 0;
-
+      const pctAll = (totalL / (tanks.length * CAPACITY_LITERS)) * 100;
       document.getElementById("totalLiters").textContent = `${Math.round(totalL).toLocaleString()} L`;
       document.getElementById("totalTons").textContent = `${totalT.toFixed(3)} T`;
       document.getElementById("avgFill").textContent = `${pctAll.toFixed(1)}%`;
@@ -258,13 +164,11 @@
       document.getElementById("tankGrid").innerHTML = list.map((t) => {
         const tons = litersToTons(t.level, t.density);
         const pct = Math.max(0, Math.min(100, (t.level / CAPACITY_LITERS) * 100));
+        const safeFuel = String(t.fuelType || "").replace(/"/g, "&quot;");
         return `
           <div class="card">
             <div class="card-top">
-              <div>
-                <div class="tank-name">${t.name}</div>
-                <span class="fuel-badge">${t.fuelType ? t.fuelType : "جۆر دیاری نەکراوە"}</span>
-              </div>
+              <div><div class="tank-name">${t.name}</div><span class="fuel-badge">${t.fuelType || "جۆر دیاری نەکراوە"}</span></div>
               <span class="pill">${pct.toFixed(1)}%</span>
             </div>
             <div class="metrics">
@@ -272,14 +176,34 @@
               <div class="metric"><small>کێش (تەن)</small><strong>${tons.toFixed(3)} T</strong></div>
             </div>
             <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-            <div class="meta">
-              <span>چڕی: ${t.density}</span>
-              <span>توانا: 250,000 L</span>
+            <div class="edit-grid">
+              <div class="full">
+                <label>جۆری بەنزین / سووتەمەنی</label>
+                <input type="text" list="fuelPresets" value="${safeFuel}" data-id="${t.id}" data-field="fuelType">
+              </div>
+              <div><label>چڕی</label><input type="number" min="0.1" max="2" step="0.001" value="${t.density}" data-id="${t.id}" data-field="density"></div>
+              <div><label>لیتر</label><input type="number" min="0" step="1" value="${Math.round(t.level)}" data-id="${t.id}" data-field="level"></div>
+              <div><label>تەن</label><input type="number" min="0" step="0.001" value="${tons.toFixed(3)}" data-id="${t.id}" data-field="tons"></div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
+
+    document.getElementById("tankGrid").addEventListener("change", (e) => {
+      const input = e.target.closest("input[data-id]");
+      if (!input) return;
+      const tank = tanks.find((x) => x.id === Number(input.dataset.id));
+      if (!tank) return;
+      const field = input.dataset.field;
+      if (field === "fuelType") tank.fuelType = input.value.trim();
+      else if (field === "level") tank.level = Math.max(0, parseFloat(input.value) || 0);
+      else if (field === "tons") tank.level = Math.round(tonsToLiters(Math.max(0, parseFloat(input.value) || 0), tank.density));
+      else if (field === "density") tank.density = Math.max(0.1, parseFloat(input.value) || 0.75);
+      isDirty = true;
+      localStorage.setItem("tanks_backup", JSON.stringify(tanks));
+      document.getElementById("viewStatus").textContent = "دەستکاری کراوە — پاشەکەوت بکە";
+      render();
+    });
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
       query = e.target.value.trim().toLowerCase();
@@ -288,38 +212,29 @@
 
     try {
       const cached = JSON.parse(localStorage.getItem("tanks_backup") || "null");
-      if (cached) {
-        tanks = normalizeTanks(cached);
-        document.getElementById("updatedAt").textContent = "پیشاندانی باکەپی ناوخۆیی؛ چاوەڕوانی Firebase...";
-      }
+      if (cached) tanks = normalizeTanks(cached);
     } catch (_) {}
-
     render();
 
     window.__setCloudView = function (val) {
-      const list = val && val.tanks ? val.tanks : val;
-      tanks = normalizeTanks(list);
+      if (isDirty) return;
+      tanks = normalizeTanks(val && val.tanks ? val.tanks : val);
       localStorage.setItem("tanks_backup", JSON.stringify(tanks));
-      if (val && val.updatedAt) {
-        const d = new Date(val.updatedAt);
-        document.getElementById("updatedAt").textContent = `دوایین نوێکردنەوە: ${d.toLocaleString()}`;
-      } else {
-        document.getElementById("updatedAt").textContent = "هاوکات کرا لەگەڵ Firebase";
-      }
+      document.getElementById("updatedAt").textContent = val && val.updatedAt
+        ? `دوایین نوێکردنەوە: ${new Date(val.updatedAt).toLocaleString()}`
+        : "هاوکات کرا لەگەڵ Firebase";
       render();
     };
-
-    window.__setViewError = function (msg) {
-      document.getElementById("syncBadge").textContent = "هەڵە";
-      document.getElementById("updatedAt").textContent = msg;
-    };
+    window.__getViewTanks = () => tanks;
+    window.__markViewSaved = () => { isDirty = false; };
+    window.__setViewStatus = (msg) => { document.getElementById("viewStatus").textContent = msg; };
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const firebaseConfig = {
+    const app = initializeApp({
       apiKey: "AIzaSyAOxEYpSOjzC0NukM4EA_jIrVK5D0E0tCI",
       authDomain: "qumam-tanki.firebaseapp.com",
       databaseURL: "https://qumam-tanki-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -328,9 +243,7 @@
       messagingSenderId: "442741768886",
       appId: "1:442741768886:web:7fa5d884789c9e8a241c17",
       measurementId: "G-Q0WJX1ENNZ"
-    };
-
-    const app = initializeApp(firebaseConfig);
+    });
     const db = getDatabase(app);
     const tanksRef = ref(db, "tankiApp/tanks25");
 
@@ -339,12 +252,26 @@
       if (val) {
         window.__setCloudView(val);
         document.getElementById("syncBadge").textContent = "Live ✓";
-      } else {
-        window.__setViewError("هیچ داتایەک لە tankiApp/tanks25 نەدۆزرایەوە");
       }
     }, (err) => {
       console.error(err);
-      window.__setViewError(`هەڵەی Firebase: ${err.code || err.message || "پەیوەندی نەبوو"}`);
+      document.getElementById("syncBadge").textContent = "هەڵە";
+      window.__setViewStatus(`هەڵەی خوێندنەوە: ${err.code || ""}`);
+    });
+
+    document.getElementById("saveViewBtn").addEventListener("click", () => {
+      const data = window.__getViewTanks();
+      localStorage.setItem("tanks_backup", JSON.stringify(data));
+      window.__setViewStatus("دەنێردرێت...");
+      set(tanksRef, { updatedAt: new Date().toISOString(), tanks: data })
+        .then(() => {
+          window.__markViewSaved();
+          window.__setViewStatus("پاشەکەوت کرا و نێردرا ✓");
+        })
+        .catch((err) => {
+          console.error(err);
+          window.__setViewStatus(`هەڵە لە ناردندا: ${err.code || err.message}`);
+        });
     });
   </script>
 </body>
